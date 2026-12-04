@@ -1,10 +1,25 @@
 import express from "express";
-import {createTodo} from "../controllers/todo.controller.js";
 
-const route = express.Router();
-// Create TODO
-route.post('/add', createTodo);
+import {
+    createTodo,
+    getAllTodos,
+    getTodoById,
+    updateTodo,
+    deleteTodo
+} from "../controllers/todo.controller.js";
 
+import { validateObjectId } from "../middlewares/validateObjectId.js";
 
+const router = express.Router();
 
-export default route;
+router.post("/add", createTodo);
+
+router.get("/", getAllTodos);
+
+router.get("/:id", validateObjectId, getTodoById);
+
+router.patch("/:id", validateObjectId, updateTodo);
+
+router.delete("/:id", validateObjectId, deleteTodo);
+
+export default router;

@@ -1,29 +1,50 @@
-import express from 'express';
-import cors from 'cors';
-import todoRoutes from './routes/todo.routes.js';
-import dotenv from 'dotenv';
-import { connectDB } from './config/db.js';
-import { errorHandler } from './middlewares/error.middleware.js';
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import connectDB from "./config/db.js";
 
+import todoRoutes from "./routes/todo.routes.js";
+import { errorHandler } from "./middlewares/error.middleware.js";
+
+// load env variables from .env file
 dotenv.config();
 
+// create an instance of express
 const app = express();
 
-// Middleware
+// middleware
 app.use(cors());
 app.use(express.json());
 
-// Connect to Database
-connectDB();
+app.use("/api/todos", todoRoutes);
 
-// Routes
-app.use('/api', todoRoutes);
-
-// Error Handling Middleware
+// Error handling middleware - always after routes
 app.use(errorHandler);
 
-// Start server
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
-});
+// define a home route
+
+app.get('/', (req, res) => {
+    res.status(200).json({ 
+        success: true,
+        message: 'Welcome to the ToDo App Backend!' 
+    });
+})
+
+// server port 
+const PORT = process.env.PORT || 5000;
+
+// start the server
+const startServer = async () => {
+    try{
+        await connectDB();
+
+        app.listen(PORT, () =>{
+          console.log(`Server running on http://localhost:${PORT}`);
+        });
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
